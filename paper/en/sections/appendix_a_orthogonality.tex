@@ -1,0 +1,69 @@
+\section{Proof of Theorem~\ref{thm:orthogonality} and Finite-Support Counterexample}\label{app:orthogonality}
+
+\begin{proof}[Proof of Theorem~\ref{thm:orthogonality}]
+Recall $h(e) = \bigl(\sum_{k \in \mathcal{J}} e_k^{-1}\bigr)^{-1}$. Differentiating with respect to $e_j$ gives
+\begin{equation}\label{eq:app-dh}
+  a_j(e) \coloneqq \frac{\partial h(e)}{\partial e_j} = \frac{h(e)^2}{e_j^2}, \qquad j \in \mathcal{J}.
+\end{equation}
+
+\paragraph{Part (a): Non-orthogonality of naive overlap-AIPW.}
+Evaluate the plug-in moment $\psi_h^{\mathrm{naive}}$ at $\mu = m$: by \Cref{lem:dr}, $\E[\phi_c(Z; m, e) \mid X] = \tau_c(X)$ for every strictly positive propensity vector $e(X)$, so
+\[
+  \E\bigl[\psi_h^{\mathrm{naive}}(Z; \theta_h, m, e)\bigr]
+  = \E\bigl[h(e(X))\bigl(\tau_c(X) - \theta_h\bigr)\bigr].
+\]
+Perturbing $e = p + tv$ along any tangent direction $v(X)$ satisfying $\sum_{j \in \mathcal{J}} v_j(X) = 0$ and differentiating at $t = 0$ via \eqref{eq:app-dh} yields
+\[
+  \left.\frac{d}{dt}\E\bigl[\psi_h^{\mathrm{naive}}(Z; \theta_h, m, p + tv)\bigr]\right|_{t=0}
+  = \E\!\left[\bigl(\tau_c(X) - \theta_h\bigr)\sum_{j \in \mathcal{J}} \frac{h(p(X))^2}{p_j(X)^2}\, v_j(X)\right],
+\]
+which does not vanish whenever $\tau_c(X)$ varies with $X$ and $v(X)$ is non-zero on unequal propensities. Note that sample splitting / cross-fitting removes overfitting dependence between nuisance fits and individual observations, but leaves this population Gateaux derivative unchanged.
+
+\paragraph{Part (b): Exact Neyman orthogonality of $\psi_h$.}
+Observe that $\psi_h(Z; \theta_h, \mu, e)$ in \eqref{eq:psi-ow} can be written identically as
+\[
+  \psi_h(Z; \theta_h, \mu, e)
+  = h(e)\bigl(\phi_c(Z; \mu, e) - \theta_h\bigr) + \bigl(c^\top \mu(X) - \theta_h\bigr)\left(\frac{h(e)^2}{e_D^2} - h(e)\right).
+\]
+Conditional on $X$ and evaluated at the true $(m, p)$, we have $\E[\phi_c(Z; m, p) \mid X] = \tau_c(X)$ and
+\[
+  \E\!\left[\frac{h(p)^2}{p_D^2} \,\middle|\, X\right]
+  = \sum_{j \in \mathcal{J}} p_j \frac{h(p)^2}{p_j^2}
+  = h(p)^2 \sum_{j \in \mathcal{J}} \frac{1}{p_j} = h(p).
+\]
+Thus $\E[\psi_h(Z; \theta_h, m, p)] = \E[h(p)(\tau_c(X) - \theta_h)] = 0$ by \eqref{eq:theta-h}.
+
+Next, check the Gateaux derivative with respect to $\mu$ at $(m, p)$ along direction $\delta\mu$:
+\begin{multline*}
+  \E\bigl[\psi_h(Z; \theta_h, m + t\,\delta\mu, p) \mid X\bigr]
+  = h(p)\Bigl(\E\bigl[\phi_c(Z; m + t\,\delta\mu, p) \mid X\bigr] - \theta_h\Bigr) \\
+    + t\,c^\top\delta\mu(X)\underbrace{\E\!\left[\frac{h(p)^2}{p_D^2} - h(p) \,\middle|\, X\right]}_{=\,0}.
+\end{multline*}
+Because $\E[\phi_c(Z; \mu, p) \mid X] = \tau_c(X)$ for \emph{all} $\mu$ when $e = p$ (\Cref{lem:dr}), the first term is independent of $t$, so the derivative with respect to $\mu$ is identically zero.
+
+Finally, check the Gateaux derivative with respect to $e$ at $(m, p)$ along $e = p + tv$. Setting $\mu = m$, we again have $\E[\phi_c(Z; m, e) \mid X] = \tau_c(X)$ and $c^\top m(X) = \tau_c(X)$, giving
+\[
+  \E\bigl[\psi_h(Z; \theta_h, m, e) \mid X\bigr]
+  = \bigl(\tau_c(X) - \theta_h\bigr)\,\E\!\left[\frac{h(e)^2}{e_D^2} \,\middle|\, X\right]
+  = \bigl(\tau_c(X) - \theta_h\bigr)\sum_{j \in \mathcal{J}} p_j \frac{h(e)^2}{e_j^2}.
+\]
+Rewrite $\sum_j p_j h(e)^2 / e_j^2 = h(e) + \sum_j a_j(e)(p_j - e_j)$, using $\sum_j a_j(e) e_j = h(e)^2 \sum_j e_j^{-1} = h(e)$. Differentiating with respect to $e = p + tv$ at $t = 0$ (where $p_j - e_j = -t v_j$):
+\[
+  \left.\frac{d}{dt}\left(h(p+tv) + \sum_{j \in \mathcal{J}} a_j(p+tv)(-t v_j)\right)\right|_{t=0}
+  = \sum_{j \in \mathcal{J}} a_j(p) v_j - \sum_{j \in \mathcal{J}} a_j(p) v_j = 0.
+\]
+Hence both partial Gateaux derivatives vanish at $(m, p)$, establishing Neyman orthogonality.
+\end{proof}
+
+\begin{example}[Exact Two-Point Finite-Support Counterexample]\label{ex:counterexample}
+Let $X$ take two equiprobable states $x_1, x_2$ with true propensities $p(x_1) = (0.1, 0.2, 0.3, 0.4)$ and $p(x_2) = (0.25, 0.25, 0.25, 0.25)$, and additive interactions $\tau(x_1) = 1$ and $\tau(x_2) = 3$. Then $h_1 = 0.048$, $h_2 = 0.0625$, and the true overlap target is
+\[
+  \theta_h = \frac{0.048 \cdot 1 + 0.0625 \cdot 3}{0.048 + 0.0625} \approx 2.13122,
+\]
+compared with the unweighted population mean $\theta = 2$. Perturb the propensities in state $x_1$ along $v(x_1) = (0.02, -0.02, 0, 0)$ (so $\sum_j v_j = 0$) and keep $v(x_2) = 0$. At $x_1$, $a_1 = 0.048^2 / 0.1^2 = 0.2304$ and $a_2 = 0.048^2 / 0.2^2 = 0.0576$. By part~(a), the first-order derivative of the naive plug-in moment is
+\[
+  \frac{1}{2}\bigl(a_1 v_1 + a_2 v_2\bigr)(1 - \theta_h)
+  = \frac{1}{2}(0.003456)(1 - 2.13122) \approx -0.001955 \neq 0.
+\]
+Under the corrected moment \eqref{eq:psi-ow}, the extra regression term contributes $+0.001955$, cancelling the derivative to zero. Both exact numerical derivatives ($< 10^{-9}$ residual) and equivalence of the two algebraic representations of $\psi_h$ are verified deterministically in our derivation identity test suite (\texttt{test\_derivation\_identities.py}).
+\end{example}

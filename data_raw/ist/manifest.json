@@ -1,0 +1,22 @@
+{
+  "dataset": "IST v2",
+  "doi": "10.7488/ds/104",
+  "download_date": "2026-11-23",
+  "files": [
+    {
+      "file": "IST_variables.csv",
+      "sha256": "bab564a5e44328d4c8c1cce534d029366d2847c79548d8a5de5f00f2d1bbcf8c",
+      "bytes": 6129
+    },
+    {
+      "file": "IST_corrected.csv",
+      "sha256": "a350aed2329bbcde23c05caaa96b9275b44b017adecc2fd02231d590454695d5",
+      "bytes": 4798288
+    },
+    {
+      "file": "LICENSE.txt",
+      "sha256": "48d327284f2e0eb65312be37199ca20695eae409777e9aca99156ec309959626",
+      "bytes": 20765
+    }
+  ]
+}

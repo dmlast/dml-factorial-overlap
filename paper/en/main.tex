@@ -1,0 +1,54 @@
+\input{preamble}
+
+\begin{document}
+
+\thispagestyle{empty}
+
+\begin{center}
+  {\Large\bfseries Double/Debiased Machine Learning and Honest Heterogeneity Inference for Factorial Treatments Under Weak Overlap\par}
+  \vspace{0.9em}
+  {\large Dmitry A. Lastovetsky\footnote{Institute of Mathematics, ITMO University, Saint Petersburg, Russia. The reproducible Python package (\texttt{dml\_preprint}), experimental manifests, and replication scripts accompany this working paper. This study builds upon and extends the author's master's research supervised by Assoc.\ Prof.\ Vasiliy N. Leonenko (ITMO University).}\par}
+  \vspace{0.35em}
+  {\small\color{SlateGray} Working Paper \quad$\cdot$\quad December 2026\par}
+\end{center}
+
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent Multi-component interventions with two binary treatments induce four assignment regimes and raise three distinct causal questions: the joint effect relative to no treatment, the additive interaction measuring synergy or antagonism, and treatment-effect heterogeneity across subpopulations. Extending single-treatment Double/Debiased Machine Learning (DML) and honest Chernozhukov--Demirer--Duflo--Fern\'andez-Val (CDDF) inference to four regimes exposes a sharp finite-sample vulnerability whenever one arm---typically joint adoption $(1,1)$---is rare. Under weak overlap, inverse-probability residuals blow up standard DML variance, while naive plug-in overlap weighting fails Neyman orthogonality because estimated propensities enter the harmonic target weight $h(e) = (\sum_j e_j^{-1})^{-1}$.
+
+We develop a unified four-regime DML/CDDF pipeline with an analytical Neyman-orthogonal correction multiplying the regression contrast by $h(e)^2 / e_D^2$, prove first-order orthogonality and asymptotic normality, and pair estimation with effective sample size ($\ESS_j$) diagnostics without silent propensity clipping. Across $7{,}500$ Monte Carlo samples and $2{,}750$ orthogonality-ablation replications, the corrected overlap estimator stabilizes inference under $2.4\%$ joint-arm prevalence (reducing RMSE by $19\times$ relative to standard DML, and by $2\times$--$6\times$ relative to naive overlap-AIPW targeting the same overlap estimand $\theta_h$), while cleanly separating weak-overlap instability from irreparable collider and hidden-confounding bias. We illustrate the pipeline on two domain applications: the International Stroke Trial ($N = 19{,}435$), finding near-zero additive interaction between aspirin and heparin ($-0.154$ pp, $95\%$ CI $[-1.676, 1.368]$) and no detectable subgroup heterogeneity across $50$ splits, and a cluster-level epidemic testbed on the \texttt{Multiagent\_ARI} agent-based simulator ($4{,}000$ agents, $200$ city scenarios $\times$ $5$ replicates), demonstrating variance stabilization and coverage of the independent simulation reference under both balanced and weak-overlap vaccination policies.
+
+\medskip
+\noindent\textbf{Keywords:} Double/Debiased Machine Learning; factorial experiments; additive interaction; overlap weighting; Neyman orthogonality; heterogeneous treatment effects; International Stroke Trial; agent-based epidemic modeling.
+
+\smallskip
+\noindent\textbf{JEL / MSC Codes:} C14, C21, C55, I18 \quad$\cdot$\quad 62G05, 62D20, 92D30.
+\end{abstract}
+
+\clearpage
+{\small\tableofcontents}
+\clearpage
+
+\input{sections/01_intro}
+\input{sections/02_methodology}
+\input{sections/03_monte_carlo}
+\input{sections/04_ist}
+\input{sections/05_ari}
+\input{sections/06_discussion}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\clearpage
+\appendix
+\counterwithin{equation}{section}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+
+\input{sections/appendix_a_orthogonality}
+\input{sections/appendix_b_asymptotics}
+\input{sections/appendix_c_supplement}
+
+\end{document}

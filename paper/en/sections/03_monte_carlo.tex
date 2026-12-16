@@ -1,0 +1,84 @@
+\section{Monte Carlo Benchmark and Orthogonality Ablation}\label{sec:mc}
+
+\subsection{Data-Generating Process and Five Benchmark Scenarios}\label{sec:mc-dgp}
+
+To verify finite-sample accuracy, confidence-interval coverage, and diagnostic separation under known ground truth, we construct a nonlinear four-regime benchmark with heterogeneous interaction. Each unit $i$ has observed covariates $X_1, X_2 \stackrel{\text{i.i.d.}}{\sim} \mathrm{Uniform}[-1, 1]$ and $X_3 \sim \mathrm{Bernoulli}(0.5)$, plus a latent standard normal factor $U \sim \mathcal{N}(0, 1)$. Potential outcomes for $(a, b) \in \{0, 1\}^2$ follow
+\begin{equation}\label{eq:mc-dgp}
+  Y(a, b) = 1 + X_1 + X_2^2 + 0.5 X_3 + a(1 + 0.5 X_1) + b(0.5 - 0.5 X_2) + ab\,\tauint(X) + \kappa U + \varepsilon,
+\end{equation}
+where $\varepsilon \sim \mathcal{N}(0, 1)$ is independent outcome noise, $\kappa \in \{0, 1\}$ switches latent confounding, and the conditional additive interaction is
+\[
+  \tauint(X) = 0.5 + X_1 - X_2 + 0.5 X_1 X_2, \qquad \thetaint = \E[\tauint(X)] = 0.500, \qquad \thetajoint = 2.000.
+\]
+Regime assignment follows a multinomial softmax law $p_j(X, U) = \exp\ell_j(X, U) / \sum_{k} \exp\ell_k(X, U)$ with baseline $\ell_{00} \equiv 0$, spanning five scenarios summarized in \Cref{tab:mc-dgp}.
+
+\begin{table}[tbp]
+\centering
+\caption{Five Monte Carlo scenarios separating identification validity from rare-arm overlap.}\label{tab:mc-dgp}
+\footnotesize
+\begin{tabular}{@{}lp{0.46\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Scenario & Assignment Logits \& Adjustment Set & Statistical Property Tested \\
+\midrule
+1. Randomized & $p_j \equiv 1/4$, $\kappa = 0$; adjust for $X$ & Efficiency gain from covariates \\
+2. Observed conf. & $\ell_{10} = 0.5 X_1$, $\ell_{01} = -0.5 X_2$, $\ell_{11} = 0.5 X_1 - 0.5 X_2$, $\kappa = 0$; adjust for $X$ & Confounding removal via DML \\
+3. Weak overlap & Scenario~2 logits with $\ell_{11}$ shifted by $-3 - 2 X_1$ ($2.4\%$ arm-$11$ share, tails $\approx 0.2\%$); adjust for $X$ & Standard DML failure vs.\ Overlap-DML ($\theta_h = \OWtruthInt$) \\
+4. Collider bias & $p_j \equiv 1/4$, $\kappa = 1$; adjust for $X$ (valid) vs.\ $(X, C)$ where $C = \ind\{D=11\} + U + \nu$ & Irreparable $-0.500$ bias from post-treatment conditioning \\
+5. Hidden conf. & $\ell_{11} = 0.5 X_1 - 0.5 X_2 + U$, $\kappa = 1$; $U$ omitted from $X$ & Irreparable omitted-variable bias \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Scenario~4 illustrates an analytical collider trap: because $U, \nu \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, conditioning on $C = \ind\{D=11\} + U + \nu$ implies $\E[U \mid X, D, C] = \frac{1}{2}(C - \ind\{D=11\})$, shifting the conditional mean of arm $(1,1)$ downward by exactly $-0.500$ and driving any estimator using $C$ toward zero instead of $0.500$.
+
+For each scenario and sample size $n \in \{500, 1{,}000, 2{,}000\}$, we generate $R = 500$ replications ($7{,}500$ datasets total) and evaluate unadjusted contrasts, standard DML \eqref{eq:dml-est} using degree-2 polynomial Ridge outcomes (\texttt{poly}) and $5$-fold stratified cross-fitting, corrected overlap-DML \eqref{eq:theta-h-est}, and an oracle AIPW benchmark using exact $(m, p)$. Exact overlap population truths ($\theta_{h,\mathrm{int}} = \OWtruthInt$, $\theta_{h,\mathrm{joint}} = \OWtruthJoint$) are computed via $100 \times 100$ Gauss--Legendre quadrature. Replications with fewer than $K=5$ observations in arm $(1,1)$ fail explicitly without silent propensity clipping ($2$ of $500$ runs at $n=500$ in Scenario~3).
+
+\subsection{Average Interaction Accuracy and Confidence-Interval Coverage}\label{sec:mc-main}
+
+\Cref{tab:mc-main} and \Cref{fig:mc-bias,fig:mc-cov} report results across the five scenarios. Under valid identification and adequate overlap (Scenarios~1 and~2), standard DML is essentially unbiased at $n = 1{,}000$ ($\text{Bias} = \MCrandDMLBias$ and $\MCobsDMLBias$, empirical $95\%$ coverage $\MCrandDMLCov$ and $\MCobsDMLCov$). Under randomization, covariate adjustment lowers RMSE from $\MCrandUnadjRMSE$ (unadjusted) to $\MCrandDMLRMSE$; under observed confounding, DML eliminates unadjusted bias ($\MCobsUnadjBias$, coverage $\MCobsUnadjCov$) and matches the oracle ($\text{RMSE} = \MCobsDMLRMSE$ vs.\ $\MCobsOracleRMSE$).
+
+\input{generated/tab_mc_main}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{mc_bias_rmse.pdf}
+  \caption{Empirical bias (left) and RMSE on log scale (right) for additive interaction across all five scenarios at $n = 1{,}000$ ($500$ replications). Overlap-DML is evaluated against $\theta_{h,\mathrm{int}} = \OWtruthInt$ under weak overlap.}\label{fig:mc-bias}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{mc_coverage_length.pdf}
+  \caption{Finite-sample $95\%$ CI coverage with $\pm 1.96\,\mathrm{MCSE}$ bars (left) and mean interval width on log scale (right) across $n \in \{500, 1{,}000, 2{,}000\}$ ($500$ replications).}\label{fig:mc-cov}
+\end{figure}
+
+Under weak overlap (Scenario~3, $2.4\%$ prevalence in arm $(1,1)$), standard DML becomes severely unstable: at $n = 1{,}000$, empirical coverage drops to $\MCweakDMLCov$ and RMSE spikes to $\MCweakDMLRMSE$. Although the median absolute error is $\MCweakMedAE$, sparse cells ($11$--$28$ treated units in $(1,1)$) combined with tiny estimated propensities $\widehat{e}_{11} \sim 10^{-4}$ produce extreme heavy-tailed errors up to $\MCweakMaxAE$. Even at $n = 2{,}000$, standard DML retains elevated error ($\text{RMSE} = \MCweakDMLtwoRMSE$, coverage $\MCweakDMLtwoCov$), whereas the oracle remains stable ($\text{RMSE} = \MCweakOracleRMSE$, coverage $\MCweakOracleCov$ at $n=1{,}000$). Switching to corrected overlap-DML \eqref{eq:theta-h-est} removes tail explosions entirely at $n = 1{,}000$: bias relative to $\theta_{h,\mathrm{int}} = \OWtruthInt$ is $\MCweakOWBias$, RMSE falls $19\times$ from $\MCweakDMLRMSE$ to $\MCweakOWRMSE$, and coverage recovers to $\MCweakOWCov$. Note the transparent estimand shift: because arm $(1,1)$ is scarcest where $X_1$ is large and $\tauint(X)$ is highest, $h(p)$ downweights that region, shifting the target from $0.500$ to $\OWtruthInt$.
+
+Scenarios~4 and~5 confirm that cross-fitting and Neyman orthogonality cannot rescue causal misspecification. Conditioning on post-treatment collider $C$ yields $\text{Bias} = \MCcolAdjBias$ at $n = 1{,}000$, matching the exact $-0.500$ derivation, while coverage collapses from $\MCcolAdjFiveCov$ ($n=500$) to $\MCcolAdjCov$ ($n=1{,}000$) and $\MCcolAdjTwoCov$ ($n=2{,}000$) as intervals shrink around the wrong limit. Omitting $U$ in Scenario~5 yields $\text{Bias} = \MChidDMLBias$ and $\MChidDMLCov$ coverage. An additional $100$-replication sensitivity run replacing polynomial Ridge with Histogram Gradient Boosting (\texttt{boost}, \Cref{tab:mc-full}) reproduces every qualitative and quantitative pattern.
+
+\subsection{Empirical Validation of Theorem~\ref{thm:orthogonality}: Naive vs.\ Corrected Overlap-DML}\label{sec:mc-ablation}
+
+To test \cref{thm:orthogonality} directly, we conduct a $2{,}750$-replication ablation exclusively on the weak-overlap DGP comparing two estimators targeting the \emph{exact same estimand} $\theta_{h,\mathrm{int}} = \OWtruthInt$: (i)~naive plug-in overlap-AIPW using $h(\widehat{e})$ (\texttt{known=True}), and (ii)~corrected Neyman-orthogonal overlap-DML \eqref{eq:theta-h-est} with $w_i = \widehat{h}_i^2 / \widehat{e}_{D_i}^2$. We vary sample size $n \in \{500, 1{,}000, 2{,}000\}$ and propensity regularization/flexibility across multinomial logistic regression ($C \in \{1.0, 0.05, 0.02\}$) and depth-bounded Gradient Boosted Trees (\texttt{HistGradientBoostingClassifier}).
+
+\input{generated/tab_overlap_ablation}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{mc_overlap_ablation.pdf}
+  \caption{Empirical test of \cref{thm:orthogonality} on weak overlap ($2{,}750$ replications). Left: RMSE (bars) and $|\mathrm{Bias}|$ (markers) relative to $\theta_{h,\mathrm{int}} = \OWtruthInt$. Right: $95\%$ CI coverage across sample sizes and propensity learners.}\label{fig:mc-ablation}
+\end{figure}
+
+\Cref{tab:overlap-ablation} and \Cref{fig:mc-ablation} confirm \cref{thm:orthogonality} sharply. At $n = 500$ ($C = 1.0$), naive overlap-AIPW suffers $\text{RMSE} = \AblLogFiveNaiveRMSE$ due to propensity estimation sensitivity in the weight $h(\widehat{e})$, whereas corrected overlap-DML achieves $\text{RMSE} = \AblLogFiveCorrRMSE$ ($6.3\times$ smaller) and higher coverage ($\AblLogFiveCorrCov$ vs.\ $\AblLogFiveNaiveCov$). At $n = 1{,}000$, corrected overlap-DML cuts RMSE in half under $C = 1.0$ ($\AblLogOneCorrRMSE$ vs.\ $\AblLogOneNaiveRMSE$). Most strikingly, when propensity shrinkage increases ($C = 0.02$, creating genuine first-order propensity error $e - p$), naive overlap-AIPW develops severe bias ($\AblCzeroTwoNaiveBias$), RMSE ($\AblCzeroTwoNaiveRMSE$), and undercoverage ($\AblCzeroTwoNaiveCov$), while corrected overlap-DML preserves near-zero bias ($\AblCzeroTwoCorrBias$), low RMSE ($\AblCzeroTwoCorrRMSE$, $3.6\times$ reduction), and $\AblCzeroTwoCorrCov$ coverage. With boosted propensity trees at $n = 1{,}000$ ($250$ replications, $0$ failures), corrected overlap-DML similarly cuts bias from $\AblHGBNaiveBias$ to $\AblHGBCorrBias$ and RMSE from $\AblHGBNaiveRMSE$ to $\AblHGBCorrRMSE$ ($2.9\times$ reduction).
+
+\subsection{Overlap Diagnostics and Honest Heterogeneity Verification}\label{sec:mc-hte}
+
+\Cref{fig:mc-diag} demonstrates how $\ESS_{11}$ detects weak overlap purely from observed data. Under randomization, $p_{11} \equiv 0.25$ and median $\ESS_{11}$ scales linearly as $124.0$, $249.0$, and $500.0$ for $n = 500, 1{,}000, 2{,}000$. Under weak overlap, $p_{11}(X)$ concentrates near zero and median $\ESS_{11}$ collapses more than tenfold to $\MCweakDMLfiveESS$, $\MCweakDMLESS$, and $\MCweakDMLtwoESS$---providing an immediate, tuning-free warning before trusting population DML.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{mc_overlap_diagnostics.pdf}
+  \caption{Overlap diagnostics across $20{,}000$ draws (Panels~A--B) and median effective sample size $\ESS_{11}$ across $500$ replications (Panel~C).}\label{fig:mc-diag}
+\end{figure}
+
+Finally, \Cref{tab:hte-mc} validates the honest $50/50$ split CDDF pipeline at $n = 2{,}000$ ($100$ replications), including a constant-interaction null scenario ($\tauint \equiv 0.5$, $\beta = \Delta\gamma = 0$). Under randomization and observed confounding, BLP and GATES achieve $0.94$--$0.96$ coverage and $97$--$100\%$ power to detect heterogeneity, while false rejections under the constant null remain at $2$--$3\%$ after Holm correction. Under weak overlap, noisy rare-arm signals degrade coverage ($0.78$--$0.83$) and power ($27$--$32\%$).
+
+\input{generated/tab_hte_mc}

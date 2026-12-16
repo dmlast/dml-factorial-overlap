@@ -1,0 +1,19 @@
+{
+  "frozen_date":"2026-11-23",
+  "upstream_commit":"01288b578a97e76cf30acfbb422ee6bdc4ee72a6",
+  "n_scenarios":200,
+  "population_size":4000,
+  "horizon_days":365,
+  "replicates_per_regime":5,
+  "observed_replicate":0,
+  "reference_replicates":[1,2,3,4],
+  "primary_coverage_increment":0.2,
+  "protection_efficacy":1.0,
+  "efficacy_interpretation":"Механика upstream: полная защита вакцинированного восприимчивого. Не эмпирическая эффективность вакцины.",
+  "decision":"Pilot 20 сценариев × 4 режима × 3 seeds × 3 охвата. Все охваты дали невырожденные attack rates. Выбрана средняя добавка 20 п.п., не по знаку interaction. У 2/720 прогонов волна сохранялась на 180-й день; общий горизонт увеличен до365 и pilot повторён до full analysis.",
+  "backend":"Численный перенос тех же переходов. Совпадение всех исходов с DataFrame upstream-wrapper проверено на28 прогонах при разных seeds и coupling; повторные инфицирования запрещены проверкой.",
+  "sensitivity":{"scenarios":30,"replicates":5,"increments":[0.1,0.3],"independent_seeds_increment":0.2},
+  "assignment":"balanced p=.25; weak softmax(0,.3z_alpha,-.3z_lambda,-1-.8z_alpha). Seeds 821001 and821002. Из панельных исходов раскрывается лишь назначенный regime и replicate0.",
+  "reference_uncertainty":"Четыре reference-replicates дают приближение scenario mean. Публикуется MCSE контраста, не заявляется точная truth.",
+  "license":"Upstream license file отсутствует. Исходники upstream не включать в публичный архив; воспроизводимый fetch pinned commit. Данные синтетического населения получать из того же upstream."
+}

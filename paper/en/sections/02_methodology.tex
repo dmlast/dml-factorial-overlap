@@ -1,0 +1,170 @@
+\section{Methodology: Four-Regime DML/CDDF and Overlap Orthogonality}\label{sec:method}
+
+\subsection{Four-Regime Potential Outcomes, Contrasts, and Identification}\label{sec:method-id}
+
+Consider a unit $i \in \{1, \dots, n\}$ observed with pre-treatment covariates $X_i \in \mathcal{X}$, two binary treatment indicators $(A_i, B_i) \in \{0, 1\}^2$, and an outcome $Y_i \in \R$. Crossing $(A, B)$ yields four mutually exclusive assignment regimes indexed in fixed order by $j \in \mathcal{J} \coloneqq \{00, 10, 01, 11\}$, or equivalently by the scalar code $D = A + 2B \in \{0, 1, 2, 3\}$. Under the Neyman--Rubin potential outcomes model~\citep{dasgupta2015,rosenbaum1983}, each unit possesses four potential outcomes $\bigl(Y(00), Y(10), Y(01), Y(11)\bigr)$, of which only $Y = Y(D)$ is observed.
+
+Let $m_j(X) \coloneqq \E[Y(j) \mid X]$ denote the conditional mean potential outcome in regime $j$, stacked as $m(X) = \bigl(m_{00}(X), m_{10}(X), m_{01}(X), m_{11}(X)\bigr)^\top$. Any linear causal contrast is written compactly as $\tau_c(X) = c^\top m(X)$ for $c \in \R^4$, with population average $\theta_c = \E[\tau_c(X)]$. Two target contrasts govern factorial evaluation:
+\begin{align}
+  \taujoint(X) &= m_{11}(X) - m_{00}(X), & c_{\mathrm{joint}} &= (-1,\; 0,\; 0,\; 1)^\top, \label{eq:tau-joint}\\
+  \tauint(X) &= m_{11}(X) - m_{10}(X) - m_{01}(X) + m_{00}(X), & c_{\mathrm{int}} &= (1,\; -1,\; -1,\; 1)^\top. \label{eq:tau-int}
+\end{align}
+Here $\taujoint(X)$ captures the combined effect of receiving both interventions relative to neither, whereas $\tauint(X)$ measures deviation from additivity---positive or negative synergy relative to the sum of standalone effects $m_{10}(X) - m_{00}(X)$ and $m_{01}(X) - m_{00}(X)$. On an additive risk-difference scale for binary outcomes $Y \in \{0, 1\}$, $\tauint(X)$ directly quantifies excess events prevented or induced per treated unit~\citep{vanderweele2014}. Notice also a structural precision gap: under balanced independent arms with common cell variance $\sigma^2$, $\Var(\phi_{\mathrm{int}}) = 2 \Var(\phi_{\mathrm{joint}})$, inflating interaction standard errors by a baseline factor of $\sqrt{2} \approx 1.414$.
+
+Let $p_j(X) \coloneqq \Pp(D = j \mid X)$ denote the propensity of regime $j$, collected into the vector $p(X) = \bigl(p_{00}(X), p_{10}(X),\allowbreak p_{01}(X), p_{11}(X)\bigr)^\top$~\citep{imbens2000}. Nonparametric identification of $m_j(X)$ and $\theta_c$ rests on three standard conditions.
+
+\begin{assumption}[Consistency]\label{assump:consistency}
+Observed outcomes satisfy $Y = \sum_{j \in \mathcal{J}} \ind\{D = j\} Y(j)$, with no interference between units of analysis (SUTVA).
+\end{assumption}
+
+\begin{assumption}[Conditional Unconfoundedness]\label{assump:unconfoundedness}
+Given pre-treatment covariates $X$, potential outcomes are jointly independent of assignment: $\bigl(Y(00), Y(10), Y(01), Y(11)\bigr) \perp D \mid X$.
+\end{assumption}
+
+\begin{assumption}[Positivity / Overlap]\label{assump:positivity}
+For all $j \in \mathcal{J}$ and almost every $x \in \mathcal{X}$, $p_j(x) \ge \epsilon > 0$.
+\end{assumption}
+
+Under \Cref{assump:consistency,assump:unconfoundedness,assump:positivity}, $m_j(X) = \E[Y \mid D = j, X]$. Crucially, \Cref{assump:unconfoundedness} requires causal covariate selection rather than indiscriminate inclusion of all recorded fields~\citep{Zotero_T4BHNI39}. Omitting a common cause of assignment and outcome induces unmeasured confounding, while conditioning on a post-treatment variable $C$ affected by both treatment $D$ and a latent factor $U$ opens a collider path and biases even a perfectly randomized trial.
+
+\subsection{Cross-Fitted Four-Regime AIPW Signals}\label{sec:method-dml}
+
+For nuisance functions $\mu = (\mu_j)_{j \in \mathcal{J}}$ and $e = (e_j)_{j \in \mathcal{J}}$ approximating $(m, p)$, the four-regime Augmented Inverse Probability Weighting (AIPW) pseudo-outcome vector $\phi(Z; \mu, e) \in \R^4$ for $Z = (X, D, Y)$ has components~\citep{robins1994,Zotero_PPBXFF47}:
+\begin{equation}\label{eq:aipw}
+  \phi_j(Z; \mu, e) = \mu_j(X) + \frac{\ind\{D = j\}}{e_j(X)}\bigl(Y - \mu_j(X)\bigr), \qquad j \in \mathcal{J}.
+\end{equation}
+For any contrast $c \in \R^4$, the contrast signal is $\phi_c(Z; \mu, e) = c^\top \phi(Z; \mu, e)$.
+
+\begin{lemma}[Four-Regime Double Robustness and Mixed-Bias Identity]\label{lem:dr}
+Under \Cref{assump:consistency,assump:unconfoundedness,assump:positivity}, for any square-integrable nuisance pair $(\mu, e)$ with $e_j(X) > 0$ almost surely,
+\begin{equation}\label{eq:dr-identity}
+  \E\bigl[\phi_j(Z; \mu, e) \mid X\bigr] - m_j(X) = \frac{e_j(X) - p_j(X)}{e_j(X)}\bigl(\mu_j(X) - m_j(X)\bigr).
+\end{equation}
+Consequently, $\E[\phi_c(Z; \mu, e)] = \theta_c$ whenever either $\mu = m$ or $e = p$, and the Gateaux derivative of $\E[\phi_c(Z; \mu, e) - \theta_c]$ with respect to $(\mu, e)$ at $(m, p)$ vanishes (Neyman orthogonality).
+\end{lemma}
+
+\begin{proof}
+Taking conditional expectation given $X$ and using $\E[\ind\{D=j\} Y \mid X] = p_j(X) m_j(X)$ yields
+$\E[\phi_j \mid X] - m_j(X) = \mu_j(X) + \frac{p_j(X)}{e_j(X)}(m_j(X) - \mu_j(X)) - m_j(X) = \frac{e_j(X) - p_j(X)}{e_j(X)}(\mu_j(X) - m_j(X))$. Summing against $c_j$ gives the contrast result and immediate first-order orthogonality at $(\mu, e) = (m, p)$.
+\end{proof}
+
+To prevent overfitting bias from flexible ML learners, nuisance models $(\widehat{\mu}^{(k)}, \widehat{e}^{(k)})$ are estimated via $K$-fold stratified cross-fitting ($K = 5$, stratifying on $D \in \{0, 1, 2, 3\}$)~\citep{Zotero_PPBXFF47}, so each unit's signal $\widehat{\phi}_{c,i} = c^\top \phi(Z_i; \widehat{\mu}^{(k(i))}, \widehat{e}^{(k(i))})$ is evaluated strictly out of fold. When propensity probabilities are known by experimental design (e.g., $p_j \equiv 1/4$), setting $\widehat{e} = p$ zeroes the second factor in \eqref{eq:dr-identity}, eliminating ML regularization bias from $\widehat{\mu}$ while exploiting covariates $X$ for variance reduction. The population DML estimator and asymptotic variance follow from the sample mean and empirical influence function $\widehat{\mathrm{IF}}_i = \widehat{\phi}_{c,i} - \widehat{\theta}_c$:
+\begin{equation}\label{eq:dml-est}
+  \widehat{\theta}_c = \frac{1}{n}\sum_{i=1}^n \widehat{\phi}_{c,i}, \qquad
+  \widehat{\mathrm{se}}(\widehat{\theta}_c) = \sqrt{\frac{1}{n(n-1)}\sum_{i=1}^n \bigl(\widehat{\phi}_{c,i} - \widehat{\theta}_c\bigr)^2}.
+\end{equation}
+When units are grouped into $G$ independent clusters (such as hospitals in clinical trials), we substitute the standard cluster-robust sandwich variance with $G/(G-1)$ finite-cluster scaling~\citep{Zotero_PPBXFF47}. Importantly, our implementation \emph{never silently clips} estimated propensities from below: zero or non-positive fold counts trigger explicit diagnostic failure rather than covertly altering the estimand.
+
+\subsection{Honest Heterogeneity Inference via Four-Regime CDDF}\label{sec:method-cddf}
+
+Even when $\thetaint \approx 0$, combination therapy may induce opposing synergies across subpopulations. Following~\citet{Zotero_AEUHNIRR} and~\citet{Zotero_PFGJJ3S3}, we test interaction heterogeneity without post-selection bias by partitioning the sample $50/50$ stratified on $D$ into an auxiliary discovery half $\mathcal{A}$ and a held-out inference half $\mathcal{M}$.
+
+On $\mathcal{A}$, $5$-fold cross-fitting produces pseudo-outcomes $\widehat{\phi}_{\mathrm{int},i}$, to which a random forest regressor is fit to learn a scalar proxy score $S(X) \approx \tauint(X)$, alongside auxiliary empirical tertile cutoffs $(q_{1/3}, q_{2/3})$. The fitted proxy $S(\cdot)$, cutoffs $(q_{1/3}, q_{2/3})$, and nuisance models $(\widehat{\mu}_{\mathcal{A}}, \widehat{e}_{\mathcal{A}})$ are then frozen and evaluated on $\mathcal{M}$, yielding honest pseudo-outcomes $\widehat{\phi}_{c,i}$ for $i \in \mathcal{M}$.
+
+Two hypothesis-testing targets are evaluated on $\mathcal{M}$:
+\begin{enumerate}
+  \item \emph{Best Linear Predictor (BLP):} The slope of projecting $\tau_c(X)$ onto $S(X)$,
+  \begin{equation}\label{eq:blp}
+    \beta = \frac{\Cov\bigl(S(X), \tau_c(X)\bigr)}{\Var\bigl(S(X)\bigr)} = \frac{\Cov\bigl(S(X), \phi_c(Z; m, p)\bigr)}{\Var\bigl(S(X)\bigr)},
+  \end{equation}
+  with influence function $\psi_{\mathrm{BLP},i} = (S_i - \bar{S})(\widehat{\phi}_{c,i} - \bar{\phi} - \widehat{\beta}(S_i - \bar{S})) / \widehat{\Var}(S)$.
+  \item \emph{Group Average Treatment Effects (GATES):} Subgroup means across $G_1 = \{S < q_{1/3}\}$, $G_2 = \{q_{1/3} \le S < q_{2/3}\}$, and $G_3 = \{S \ge q_{2/3}\}$,
+  \begin{equation}\label{eq:gates}
+    \gamma_k = \E\bigl[\tau_c(X) \mid G_k(X) = 1\bigr], \qquad k \in \{1, 2, 3\},
+  \end{equation}
+  together with the top-minus-bottom contrast $\Delta\gamma = \gamma_3 - \gamma_1$.
+\end{enumerate}
+Individual GATES intervals apply Bonferroni multiplicity control ($\alpha / 3$), while the two omnibus heterogeneity tests ($\beta = 0$ and $\Delta\gamma = 0$) use step-down Holm-adjusted $p$-values. To assess split sensitivity descriptively without inflating inference error, we repeat the split across $50$ additional seeds~\citep{Zotero_AEUHNIRR}.
+
+\subsection{Weak Overlap, Diagnostics, and Neyman-Orthogonal Overlap Weighting}\label{sec:method-overlap}
+
+When joint treatment $(1,1)$ is rare in regions of $\mathcal{X}$, $e_{11}(X)$ drops near zero and inverse-probability residuals $(Y - \mu_{11})/e_{11}$ amplify both outcome estimation noise and propensity error, destroying finite-sample stability. Rather than hard-trimming units~\citep{crump2009}, we first quantify support deficiency directly via the \emph{regime-specific effective sample size} ($\ESS_j$) under harmonic overlap weights:
+\begin{equation}\label{eq:ess}
+  h\bigl(e(X)\bigr) \coloneqq \left(\sum_{j \in \mathcal{J}} \frac{1}{e_j(X)}\right)^{-1}, \qquad
+  \ESS_j \coloneqq \frac{\bigl(\sum_{i: D_i = j} \omega_i\bigr)^2}{\sum_{i: D_i = j} \omega_i^2}, \qquad
+  \omega_i = \frac{h(e(X_i))}{e_j(X_i)}.
+\end{equation}
+Under balanced randomization ($p_j \equiv 1/4$), $h(p) \equiv 1/16$ and $\ESS_j = n_j \approx n/4$; when a small cluster of units carries disproportionate inverse-propensity leverage, $\ESS_j \ll n_j$, alerting the analyst before trusting population-average inference.
+
+To stabilize estimation smoothly, multi-treatment overlap weighting~\citep{li2018overlap,Zotero_BG2FMVK2} shifts the target estimand to the well-overlapped population:
+\begin{equation}\label{eq:theta-h}
+  \theta_h \coloneqq \frac{\E\bigl[h(p(X))\,\tau_c(X)\bigr]}{\E\bigl[h(p(X))\bigr]}.
+\end{equation}
+Because $0 \le h(p)/p_j \le 1$ identically, extreme inverse-propensity weights are eliminated. However, when propensities $p(X)$ are unknown and estimated by $\widehat{e}(X)$, a critical breakdown occurs if one simply plugs $h(\widehat{e}(X))$ into AIPW signals.
+
+\begin{theorem}[Failure of Plug-In Overlap AIPW and Neyman-Orthogonal Correction]\label{thm:orthogonality}
+Suppose $p(X)$ is unknown and estimated by $e(X)$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Non-orthogonality of naive overlap-AIPW:} Consider the plug-in moment $\psi_h^{\mathrm{naive}}(Z; \theta_h, \mu, e) = h(e(X))\bigl(\phi_c(Z; \mu, e) - \theta_h\bigr)$. Even at $\mu = m$, its Gateaux derivative along $e = p + tv$ is generically non-zero:
+  \[
+    \left.\frac{d}{dt}\E\bigl[\psi_h^{\mathrm{naive}}(Z; \theta_h, m, p + tv)\bigr]\right|_{t=0}
+    = \E\!\left[\bigl(\tau_c(X) - \theta_h\bigr)\sum_{j \in \mathcal{J}} \frac{h(p(X))^2}{p_j(X)^2}\, v_j(X)\right] \neq 0.
+  \]
+  \item \emph{Neyman-orthogonal overlap moment:} Define the corrected estimating function
+  \begin{equation}\label{eq:psi-ow}
+    \psi_h(Z; \theta_h, \mu, e) = h\bigl(e(X)\bigr)\,c_D\,\frac{Y - \mu_D(X)}{e_D(X)} + \bigl(c^\top\mu(X) - \theta_h\bigr)\frac{h\bigl(e(X)\bigr)^2}{e_D(X)^2},
+  \end{equation}
+  or equivalently $\psi_h = h(e)(\phi_c - c^\top\mu) + (c^\top\mu - \theta_h)h(e)^2 / e_D^2$. Then $\E[\psi_h(Z; \theta_h, m, p)] = 0$, and its Gateaux derivatives with respect to both $\mu$ and $e$ at $(m, p)$ vanish identically. Solving $\frac{1}{n}\sum_{i=1}^n \psi_h(Z_i; \widehat{\theta}_h, \widehat{\mu}, \widehat{e}) = 0$ yields the closed-form estimator
+  \begin{equation}\label{eq:theta-h-est}
+    \widehat{\theta}_h = \frac{\sum_{i=1}^n \bigl[\widehat{h}_i R_i + w_i\,c^\top\widehat{\mu}(X_i)\bigr]}{\sum_{i=1}^n w_i}, \qquad
+    R_i = c_{D_i}\frac{Y_i - \widehat{\mu}_{D_i}(X_i)}{\widehat{e}_{D_i}(X_i)}, \qquad
+    w_i = \frac{\widehat{h}_i^2}{\widehat{e}_{D_i}(X_i)^2},
+  \end{equation}
+  with influence values $\widehat{\mathrm{IF}}_{h,i} = \bigl[\widehat{h}_i R_i + w_i(c^\top\widehat{\mu}(X_i) - \widehat{\theta}_h)\bigr] / \bar{w}$.
+\end{enumerate}
+\end{theorem}
+
+The full proof and an exact two-point counterexample demonstrating a non-zero naive derivative ($-0.001955$ vs.\ $0.000000$ under \eqref{eq:psi-ow}) are given in \cref{app:orthogonality}. Intuitively, $\partial h(e)/\partial e_j = h(e)^2 / e_j^2$; replacing $h(e)$ on the regression contrast $(c^\top\mu - \theta_h)$ by $h(e)^2 / e_D^2$ satisfies $\E[h(p)^2 / p_D^2 \mid X] = h(p)^2 \sum_j p_j^{-1} = h(p)$ at the truth while inducing an equal-and-opposite score correction that cancels the first-order propensity perturbation of $h(e)$.
+
+\begin{proposition}[Asymptotic Normality Under Cross-Fitting]\label{prop:asymptotics}
+Suppose $(X_i, D_i, Y_i)$ are i.i.d.\ satisfying \Cref{assump:consistency,assump:unconfoundedness,assump:positivity}, $K$-fold cross-fitted nuisance estimators $(\widehat{\mu}, \widehat{e})$ are $L_2$-consistent with $\widehat{e}_j(X) \ge \epsilon/2$ with probability tending to $1$, $\mu_j, \widehat{\mu}_j$ are uniformly bounded, and $\E|Y|^{2+\delta} < \infty$ for some $\delta > 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $\|\widehat{e} - p\|_2 \|\widehat{\mu} - m\|_2 = o_p(n^{-1/2})$, then $\sqrt{n}(\widehat{\theta}_c - \theta_c) \xrightarrow{d} \mathcal{N}\bigl(0, \Var(\phi_c(Z; m, p))\bigr)$.
+  \item If $\|\widehat{e} - p\|_2^2 + \|\widehat{e} - p\|_2 \|\widehat{\mu} - m\|_2 = o_p(n^{-1/2})$, then
+  \[
+    \sqrt{n}(\widehat{\theta}_h - \theta_h) \xrightarrow{d} \mathcal{N}\!\left(0,\, \frac{\Var\bigl(\psi_h(Z; \theta_h, m, p)\bigr)}{\E[h(p)]^2}\right).
+  \]
+\end{enumerate}
+\end{proposition}
+
+The proof is given in \cref{app:asymptotics}. The quadratic term $\|\widehat{e} - p\|_2^2$ in part~(b) arises because the target weight $h(p)$ itself depends nonlinearly on $p$, so second-order propensity errors enter without multiplying outcome errors; this requires $o_p(n^{-1/4})$ propensity convergence even when outcomes are estimated accurately. \Cref{fig:pipeline} and \Cref{alg:pipeline} summarize the complete workflow.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.65cm,
+  box/.style={draw=DeepTeal!80!black, rounded corners=4pt, fill=BoxTint, minimum height=1.05cm, minimum width=2.9cm, inner sep=5pt, align=center, font=\footnotesize\sffamily, line width=0.7pt},
+  warn/.style={draw=RoyalPurple!85!black, rounded corners=4pt, fill=RoyalPurple!7, minimum height=1.05cm, minimum width=2.9cm, inner sep=5pt, align=center, font=\footnotesize\sffamily, line width=0.7pt},
+  arrow/.style={-{Stealth[length=2.4mm]}, thick, color=SlateGray}
+]
+  \node[box] (data) {\textbf{1. Pre-treatment Data}\\$(X_i, D_i, Y_i)$, $D \in \{00,10,01,11\}$\\No post-treatment colliders};
+  \node[box, right=of data] (cf) {\textbf{2. Stratified 5-Fold CF}\\Out-of-fold $\widehat{\mu}_j(X)$ \& $\widehat{e}_j(X)$\\(No propensity clipping)};
+  \node[warn, right=of cf] (diag) {\textbf{3. Overlap Audit}\\Compute $\ESS_j$ via \eqref{eq:ess}\\Check rare arm $(1,1)$};
+
+  \node[box, below=1.55cm of cf, xshift=-2.25cm] (pop) {\textbf{4a. Sufficient Overlap}\\Standard AIPW DML \eqref{eq:dml-est}\\Targets $\thetajoint, \thetaint$};
+  \node[warn, below=1.55cm of cf, xshift=2.25cm] (ow) {\textbf{4b. Weak Overlap}\\Corrected Overlap-DML \eqref{eq:theta-h-est}\\Targets $\theta_{h,\mathrm{joint}}, \theta_{h,\mathrm{int}}$};
+  \node[box, below=0.95cm of pop, xshift=2.25cm, minimum width=8.8cm] (hte) {\textbf{5. Honest CDDF Heterogeneity (50/50 Stratified Split)}\\Learn RF proxy $S(X)$ \& tertiles on $\mathcal{A}$ $\to$ Test BLP $\beta$ \& GATES $(\gamma_1,\gamma_2,\gamma_3)$ on $\mathcal{M}$ (Bonferroni + Holm)};
+
+  \draw[arrow] (data) -- (cf);
+  \draw[arrow] (cf) -- (diag);
+  \draw[thick, color=SlateGray] (diag.south) -- ++(0,-0.38) coordinate (split);
+  \draw[arrow] (split) -| node[pos=0.78, left=3pt, font=\scriptsize\sffamily, color=DeepTeal] {$\ESS_{11}$ adequate} (pop.north);
+  \draw[arrow] (split) -| node[pos=0.78, right=3pt, font=\scriptsize\sffamily, color=RoyalPurple] {$\ESS_{11}$ compressed} (ow.north);
+  \draw[arrow] (pop.south) -- (pop.south |- hte.north);
+  \draw[arrow] (ow.south) -- (ow.south |- hte.north);
+\end{tikzpicture}
+\caption{End-to-end four-regime DML/CDDF workflow separating average effect estimation, overlap diagnostics ($\ESS_j$) with Neyman-orthogonal overlap weighting, and honest heterogeneity testing.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[tbp]
+\begin{algobox}{Algorithm 1: Four-Regime DML/CDDF with Overlap Diagnostics and Orthogonal Correction}\label{alg:pipeline}
+\textbf{Input:} Sample $\{(X_i, D_i, Y_i)\}_{i=1}^n$ with $D_i \in \{0,1,2,3\}$; contrast $c$; outcome/propensity learners; optional known design propensities $p$; optional cluster labels.
+\begin{enumerate}[leftmargin=1.4em]
+  \item \emph{Cross-fitting:} Partition $\{1,\dots,n\}$ into $K=5$ folds stratified by $D$. For each fold $k$, fit arm-specific outcome models $\widehat{\mu}_j^{(-k)}$ on $\{i \notin k : D_i = j\}$ and (unless $p$ is known) a multinomial propensity model $\widehat{e}^{(-k)}$. Assert $\widehat{e}_j(X_i) > 0$ for all $(i,j)$ without silent clipping.
+  \item \emph{Overlap audit:} Compute $\widehat{h}_i = (\sum_j \widehat{e}_j(X_i)^{-1})^{-1}$ and $\ESS_j$ via \eqref{eq:ess}.
+  \item \emph{Average inference:} Compute AIPW signals $\widehat{\phi}_i$ via \eqref{eq:aipw}. Report population estimate $\widehat{\theta}_c$ via \eqref{eq:dml-est}. When $\ESS_j$ indicates weak overlap, compute the Neyman-orthogonal overlap estimate $\widehat{\theta}_h$ via \eqref{eq:theta-h-est} (or plug-in \eqref{eq:theta-h-est} with $w_i = \widehat{h}_i$ when $p$ is known) and state the shift in target population explicitly.
+  \item \emph{Honest heterogeneity (CDDF):} Split $\{1,\dots,n\}$ $50/50$ stratified on $D$ into $\mathcal{A}$ and $\mathcal{M}$. On $\mathcal{A}$, cross-fit $\widehat{\phi}_{c,i}$, train a random forest proxy $S(X)$ on $(X_{\mathcal{A}}, \widehat{\phi}_{c,\mathcal{A}})$, and freeze tertile cutoffs $(q_{1/3}, q_{2/3})$. Evaluate $\widehat{\phi}_{c,\mathcal{M}}$ using $(\widehat{\mu}_{\mathcal{A}}, \widehat{e}_{\mathcal{A}})$ and compute BLP $\widehat{\beta}$ \eqref{eq:blp}, GATES $\widehat{\gamma}_{1..3}$ \eqref{eq:gates} (Bonferroni $\alpha/3$), and Holm-adjusted $p$-values for $(\beta=0, \Delta\gamma=0)$.
+\end{enumerate}
+\end{algobox}
+\end{figure}

@@ -1,0 +1,4 @@
+propensity_learner,n,rep,seed,method,contrast,truth,estimate,se,lo,hi,p,error
+logistic_c1,500,18,4100500018,,,,,,,,,ValueError('Fewer than 5 observations in rare regime')
+logistic_c1,500,292,4100500292,,,,,,,,,ValueError('Fewer than 5 observations in rare regime')
+logistic_c1,500,393,4100500393,,,,,,,,,ValueError('Fewer than 5 observations in rare regime')

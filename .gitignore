@@ -1,0 +1,39 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+/tmp/
+/logs/*
+!/logs/.gitkeep
+
+# Keep large raw datasets out of git; preserve checksum manifest and license.
+/data_raw/*
+!/data_raw/ist/
+/data_raw/ist/*
+!/data_raw/ist/manifest.json
+!/data_raw/ist/LICENSE.txt
+
+# Keep large intermediate outputs out of git; preserve small HTE JSON summaries.
+/output/*
+!/output/results/
+/output/results/*
+!/output/results/ist_hte.json
+!/output/results/ari_hte.json
+
+# Keep generated LaTeX files out of version control even after manual builds.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.xdv
+/paper/en/main.pdf
+
+# External dependency and local scientific runtime
+vendor/
+work/
+*.ipynb_checkpoints/

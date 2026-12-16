@@ -1,0 +1,5 @@
+outcome,contrast,lower,upper,meaning
+death14,interaction,-0.007372113614436682,-0.006960675621299345,Identification interval for unadjusted finite-sample arm contrast; not confidence interval
+death14,joint,-0.007031433828819447,-0.00661999583568211,Identification interval for unadjusted finite-sample arm contrast; not confidence interval
+death_depend6,interaction,-0.015982911901485153,0.014889383022769542,Identification interval for unadjusted finite-sample arm contrast; not confidence interval
+death_depend6,joint,-0.01959565488977255,-0.004989902375523214,Identification interval for unadjusted finite-sample arm contrast; not confidence interval

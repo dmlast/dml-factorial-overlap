@@ -1,0 +1,3 @@
+scenario,n,rep,seed,stage,learner,method,contrast,target,truth,estimate,se,lo,hi,p,error,min_e,p01_e11,median_e11,fraction_e11_lt_01,mean_h,ess0,ess1,ess2,ess3
+weak_overlap,500,218,2020500218,final,poly,dml,,,,,,,,,ValueError('Меньше K наблюдений в режиме'),,,,,,,,,
+weak_overlap,500,227,2020500227,final,poly,dml,,,,,,,,,ValueError('Меньше K наблюдений в режиме'),,,,,,,,,

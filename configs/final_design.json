@@ -1,0 +1,9 @@
+{
+  "frozen_date":"2026-11-23",
+  "basis":"После pilot 50 повторов на каждый DGP. Oracle coverage 0.92–1.00 при MCSE около 0.03. Две невозможные rare-arm выборки явно сохранены. Увеличение N проверяет устойчивость, отсутствующие режимы не исправляются clipping.",
+  "primary_mc":{"replications":500,"n":[500,1000,2000],"learner":"poly","folds":5,"probability_clipping":false},
+  "ml_sensitivity":{"replications":100,"n":[1000],"learner":"boost"},
+  "hte_mc":{"replications":100,"n":2000,"scenarios":["randomized","observed_confounding","weak_overlap","constant"],"reference_size":20000},
+  "replicated_split_inference":"Только одно основное честное разбиение. 50 дополнительных splits описательные.",
+  "mc_errors":"Все ошибки сохраняются. Coverage/RMSE условны на успешном расчёте; вероятность успеха публикуется отдельно."
+}

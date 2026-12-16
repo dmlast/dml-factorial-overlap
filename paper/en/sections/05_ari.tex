@@ -1,0 +1,36 @@
+\section{Epidemiological Application: Multiagent\_ARI Epidemic Simulator}\label{sec:ari}
+
+\subsection{Cluster-Level Factorial Design and Simulation Reference}\label{sec:ari-design}
+
+Whereas clinical trials reveal only one realized outcome per patient, a stochastic agent-based epidemic simulator allows us to generate all four potential outcomes per city outbreak, conceal three counterfactual arms from the DML/CDDF pipeline, and benchmark both standard and overlap estimators against an independent multi-replicate simulation reference. We build a reproducible testbed on \texttt{Multiagent\_ARI}~\citep{Zotero_STK8TQD4,Zotero_CRF9HTWY,korzin2025ari,multiagentARI}, an individual-based model of acute respiratory infections propagating across households, schools, and workplaces on a synthetic Russian city contact network of $4{,}000$ residents. We model seasonal H1N1 influenza over a $365$-day horizon (chosen after a $180$-day pilot showed $2/720$ outbreaks still active at day $180$) and vectorize the daily transmission loop in NumPy while preserving exact transition logic and RNG call ordering ($28/28$ bit-exact trajectory matches against the upstream DataFrame implementation).
+
+To satisfy \Cref{assump:consistency} (no interference across analysis units) despite within-city herd immunity~\citep{Zotero_DQ75Z3QK}, we lift the unit of observation from individual residents to an entire \emph{epidemic scenario} $s \in \{1, \dots, 200\}$. Each scenario draws five pre-intervention city parameters $X_s$: initial susceptible fraction $\alpha \sim U[0.55, 0.90]$, transmission intensity $\lambda \sim U[0.12, 0.35]$, baseline adolescent ($11$--$17$) coverage $U[0, 0.15]$, baseline older-adult ($60+$) coverage $U[0, 0.20]$, and initial imported cases $\{3, \dots, 10\}$. Treatment $A = 1$ raises adolescent vaccination coverage by $+20$~pp; $B = 1$ raises older-adult coverage by $+20$~pp, under upstream all-or-none seasonal protection and nested common random numbers (CRN) across arms. The outcome $Y_s$ is the cumulative annual attack rate (pp).
+
+For each of the $200$ scenarios and $4$ regimes, we run $5$ independent stochastic replicates ($4{,}000$ full-year simulations). Replicate~$0$ serves as the observed universe (revealing only one assigned arm $D_s$), while independent replicates~$1$--$4$ are averaged to construct the held-out simulation reference $R_s$. Across all $200$ scenarios, reference arm attack rates average $\ARIrefArmZero\%$ ($00$), $\ARIrefArmOne\%$ ($10$), $\ARIrefArmTwo\%$ ($01$), and $\ARIrefArmThree\%$ ($11$), yielding a population reference joint effect of $\ARIrefJoint$~pp and additive interaction of $\ARIrefInt$~pp (mild synergy). Crucially, within-scenario epidemic stochasticity is substantial: median $4$-replicate MCSE for individual scenarios is $\ARImedMCSE$~pp against a between-scenario standard deviation of $\ARIrefSD$~pp, giving noise-to-signal variance ratio $\E[\mathrm{MCSE}^2] / \Var(R_s) = \ARIvarRatio$.
+
+\subsection{Balanced vs.\ Weak-Overlap Vaccination Policies}\label{sec:ari-results}
+
+On replicate~$0$, we evaluate two assignment mechanisms: (i)~a \emph{balanced} factorial policy ($p_j \equiv 0.25$, realized counts $47, 47, 48, 58$), and (ii)~a \emph{weak-overlap} policy targeting combined vaccination away from highly susceptible cities via
+\begin{equation}\label{eq:ari-softmax}
+  p_j(X) = \frac{\exp\{l_j(X)\}}{\sum_k \exp\{l_k(X)\}}, \qquad
+  l(X) = \bigl(0,\; 0.3 z_\alpha,\; -0.3 z_\lambda,\; -1 - 0.8 z_\alpha\bigr),
+\end{equation}
+where $z_\alpha = (\alpha - 0.725)/0.175$ and $z_\lambda = (\lambda - 0.235)/0.115$. Under \eqref{eq:ari-softmax}, $p_{11}(X)$ falls as low as $0.043$, leaving only $24$ scenarios in arm $(1,1)$ ($63, 54, 59, 24$; $\ESS_{11} = 22.4$). We test both design-known propensities and ML-estimated multinomial propensities (comparing standard DML, naive overlap-AIPW, and corrected overlap-DML \eqref{eq:theta-h-est}), all with $5$-fold cross-fitted Ridge outcome models.
+
+\input{generated/tab_ari_effects}
+
+\Cref{tab:ari-effects} shows that every $95\%$ confidence interval covers its corresponding simulation reference. Under balanced assignment, standard DML detects a statistically significant joint reduction of $\ARIbalPopJointEst$~pp ($[\ARIbalPopJointLo, \ARIbalPopJointHi]$, reference $\ARIbalPopJointRef$~pp). Under weak overlap with known design weights, standard DML interaction intervals widen from $17.8$ to $\ARIweakPopIntWidth$~pp, whereas overlap-DML shifts the target cleanly to $\theta_{h,\mathrm{int}}$ ($\ARIweakOWIntRef$~pp), pulls the point estimate toward the reference ($\ARIweakPopIntEst \to \ARIweakOWIntEst$~pp), and narrows the CI by $\ARIweakOWIntNarrow$~pp. Most notably, when propensities are \emph{estimated} by logistic regression on the weak-overlap sample ($n = 200$), corrected overlap-DML \eqref{eq:theta-h-est} achieves substantially tighter precision than naive overlap-AIPW on both interaction ($\mathrm{SE} = \ARIestCorrIntSE$ vs.\ $\ARIestNaiveIntSE$~pp) and joint effect ($\ARIestCorrJointEst$~pp, $[\ARIestCorrJointLo, \ARIestCorrJointHi]$, vs.\ naive $[\ARIestNaiveJointLo, \ARIestNaiveJointHi]$ which misses significance).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{ari_results.pdf}
+  \caption{Honest GATES interaction estimates vs.\ $4$-replicate simulation references under balanced (left) and weak-overlap (center) policies, and distribution of $R_s$ across $200$ scenarios (right).}\label{fig:ari-gates}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{ari_ranking.pdf}
+  \caption{Out-of-sample random-forest proxy $S(X)$ vs.\ noisy $4$-replicate reference $R_s$ on the held-out half ($100$ scenarios).}\label{fig:ari-rank}
+\end{figure}
+
+Finally, \Cref{fig:ari-gates,fig:ari-rank} show honest CDDF results on the $100$-scenario held-out half. Because within-scenario simulation noise ($\ARImedMCSE$~pp) exceeds true average interaction ($\ARIrefInt$~pp), Spearman rank correlation between $S(X)$ and $R_s$ is near zero ($\ARIbalRho$ balanced, $\ARIweakRho$ weak overlap), and honest GATES/BLP appropriately refrain from false subgroup discovery (Holm $p = \ARIbalHolmP$ balanced, $\ARIweakHolmP$ weak overlap). Across $30$-scenario sensitivity runs varying coverage increments ($+10, +20, +30$~pp) and independent arm seeds (\Cref{tab:ari-sens}), reference interaction remains small and bounded relative to stochastic outbreak variance.

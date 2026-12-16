@@ -1,0 +1,20 @@
+\begin{table}[tbp]
+\centering
+\caption{Monte Carlo performance for additive interaction at $n = 1{,}000$ ($500$ replications).}
+\label{tab:mc-main}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Scenario & Target & Bias & RMSE & Coverage & MCSE & CI Width \\
+\midrule
+1. Randomized & $0.500$ & $-0.006$ & $0.130$ & $0.950$ & $0.010$ & $0.515$ \\
+2. Observed confounding & $0.500$ & $0.004$ & $0.129$ & $0.964$ & $0.008$ & $0.538$ \\
+3. Weak overlap (Standard DML) & $0.500$ & $0.167$ & $5.613$ & $0.844$ & $0.016$ & $7.299$ \\
+3. Weak overlap (Overlap-DML) & $0.197$ & $0.007$ & $0.294$ & $0.936$ & $0.011$ & $1.110$ \\
+4. Collider, valid adjustment $X$ & $0.500$ & $0.001$ & $0.181$ & $0.962$ & $0.009$ & $0.721$ \\
+4. Collider, invalid adjustment $(X, C)$ & $0.500$ & $-0.495$ & $0.525$ & $0.210$ & $0.018$ & $0.703$ \\
+5. Hidden confounder $U$ omitted & $0.500$ & $0.846$ & $0.864$ & $0.002$ & $0.002$ & $0.729$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize\textit{Notes:} Polynomial Ridge outcome learners (\texttt{poly}) and multinomial logistic propensities with $5$-fold stratified cross-fitting (known $1/4$ propensities in Scenarios~1 and~4 valid adjustment). Overlap-DML targets the harmonic-mean overlap estimand $\theta_{h,\mathrm{int}} = 0.197$; MCSE is the Monte Carlo standard error of empirical $95\%$ coverage.
+\end{table}

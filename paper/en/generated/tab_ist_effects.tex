@@ -1,0 +1,22 @@
+\begin{table}[tbp]
+\centering
+\caption{International Stroke Trial: Joint effect and additive interaction estimates (percentage points).}
+\label{tab:ist-effects}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Joint Effect $\hat{\theta}_{\mathrm{joint}}$} & \multicolumn{2}{c}{Additive Interaction $\hat{\theta}_{\mathrm{int}}$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Specification & Est. (pp) & $95\%$ CI & Est. (pp) & $95\%$ CI \\
+\midrule
+Primary (Gradient Boosting) & $-0.545$ & $[-1.615,\, 0.524]$ & $-0.154$ & $[-1.676,\, 1.368]$ \\
+Ridge regression outcome model & $-0.608$ & $[-1.676,\, 0.460]$ & $0.047$ & $[-1.467,\, 1.560]$ \\
+Estimated multinomial propensities & $-0.539$ & $[-1.644,\, 0.566]$ & $-0.139$ & $[-1.679,\, 1.401]$ \\
+Hospital-clustered SE ($467$ clusters) & $-0.545$ & $[-1.558,\, 0.468]$ & $-0.154$ & $[-1.823,\, 1.515]$ \\
+Low-dose heparin only ($n=14{,}577$)* & $-1.197$ & $[-2.489,\, 0.094]$ & $-0.539$ & $[-2.411,\, 1.332]$ \\
+6-month death or dependency ($n=19{,}285$)* & $-1.222$ & $[-2.902,\, 0.457]$ & $1.347$ & $[-1.030,\, 3.724]$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize\textit{Notes:} Negative values indicate reduced mortality or dependency risk. Rows marked with * alter the clinical estimand (restricting heparin to $5{,}000$ IU vs.\ none, or evaluating $6$-month death/dependency).
+\end{table}

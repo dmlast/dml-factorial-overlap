@@ -1,0 +1,38 @@
+\section{Proof of Proposition~\ref{prop:asymptotics} and BLP/GATES Regularity}\label{app:asymptotics}
+
+\begin{proof}[Proof of Proposition~\ref{prop:asymptotics}]
+For any function $f(X)$, write $\|f\|_2 = (\E[f(X)^2])^{1/2}$, and sum norms across the four regimes for vector functions. Let $(\widehat{\mu}^{(k)}, \widehat{e}^{(k)})$ denote the nuisance models trained outside fold $k \in \{1,\dots,K\}$ for fixed $K$.
+
+\paragraph{Part (a): Standard four-regime DML.}
+Decompose $\sqrt{n}(\widehat{\theta}_c - \theta_c)$ across the $K$ folds $\mathcal{I}_k$ of size $n_k = n/K + O(1)$:
+\[
+  \sqrt{n}(\widehat{\theta}_c - \theta_c)
+  = \frac{1}{\sqrt{n}}\sum_{i=1}^n \bigl(\phi_c(Z_i; m, p) - \theta_c\bigr)
+  + \sum_{k=1}^K \frac{1}{\sqrt{n}}\sum_{i \in \mathcal{I}_k} \bigl(\phi_c(Z_i; \widehat{\mu}^{(k)}, \widehat{e}^{(k)}) - \phi_c(Z_i; m, p)\bigr).
+\]
+Inside fold $k$, condition on the training sample $\mathcal{I}_k^c$. By \Cref{lem:dr}, Cauchy--Schwarz, and the overlap bound $\widehat{e}_j^{(k)} \ge \epsilon/2$, the conditional bias satisfies
+\[
+  \left|\E\bigl[\phi_c(Z; \widehat{\mu}^{(k)}, \widehat{e}^{(k)}) - \phi_c(Z; m, p) \mid \mathcal{I}_k^c\bigr]\right|
+  \le \frac{2\|c\|_\infty}{\epsilon}\,\|\widehat{e}^{(k)} - p\|_2\,\|\widehat{\mu}^{(k)} - m\|_2
+  = o_p(n^{-1/2}).
+\]
+Moreover, because $\widehat{\mu}^{(k)}, \widehat{e}^{(k)}$ depend only on $\mathcal{I}_k^c$, the centered empirical process term inside $\mathcal{I}_k$ has conditional variance bounded by $n_k^{-1}\E[(\phi_c(Z; \widehat{\mu}^{(k)}, \widehat{e}^{(k)}) - \phi_c(Z; m, p))^2 \mid \mathcal{I}_k^c] = o_p(1)$ by $L_2$-consistency, uniform boundedness of $\mu, \widehat{\mu}$, $\E|Y|^{2+\delta} < \infty$, and $\widehat{e}_j \ge \epsilon/2$. Summing over the finite number $K$ of folds gives remainder $o_p(1)$, and the Lindeberg--L\'evy central limit theorem applied to the leading i.i.d.\ sum establishes part~(a).
+
+\paragraph{Part (b): Corrected overlap-DML.}
+On the compact subset of the simplex where $e_j \ge \epsilon/2$ for all $j \in \mathcal{J}$, the functions $h(e)$, $h(e)/e_j$, and $h(e)^2 / e_j^2$ are smooth with uniformly bounded first and second partial derivatives, and $H \coloneqq \E[h(p(X))] \ge \epsilon / 4 > 0$. By \cref{thm:orthogonality}(b), the score $\psi_h(Z; \theta_h, \mu, e)$ has zero first-order Gateaux derivatives in both $\mu$ and $e$ at $(m, p)$. Moreover, in the Taylor expansion of $\E[\psi_h(Z; \theta_h, \widehat{\mu}^{(k)}, \widehat{e}^{(k)}) \mid \mathcal{I}_k^c]$ around $(m, p)$, the pure second-order derivative with respect to $\mu$ vanishes identically because $\psi_h$ is linear in $\mu$. Hence a second-order Taylor remainder yields
+\[
+  \left|\E\bigl[\psi_h(Z; \theta_h, \widehat{\mu}^{(k)}, \widehat{e}^{(k)}) \mid \mathcal{I}_k^c\bigr]\right|
+  = O_p\!\left(\|\widehat{e}^{(k)} - p\|_2^2 + \|\widehat{e}^{(k)} - p\|_2\,\|\widehat{\mu}^{(k)} - m\|_2\right)
+  = o_p(n^{-1/2}),
+\]
+where uniform boundedness of $m, \widehat{\mu}$ avoids extra unbounded regression-residual products. Cross-fitting and $L_2$-consistency control the centered empirical fluctuation within each fold at $o_p(n^{-1/2})$. Finally, the empirical denominator $\bar{w} = \frac{1}{n}\sum_{i=1}^n \widehat{h}_i^2 / \widehat{e}_{D_i}^2$ converges in probability to $\E[h(p)^2 / p_D^2] = \E[h(p)] = H > 0$. Inverting the linear estimating equation $\frac{1}{n}\sum_i \psi_h(Z_i; \widehat{\theta}_h, \widehat{\mu}, \widehat{e}) = 0$ gives
+\[
+  \sqrt{n}(\widehat{\theta}_h - \theta_h)
+  = \frac{1}{\sqrt{n}}\sum_{i=1}^n \frac{\psi_h(Z_i; \theta_h, m, p)}{H} + o_p(1),
+\]
+which converges in distribution to $\mathcal{N}\bigl(0, \Var(\psi_h(Z; \theta_h, m, p)) / H^2\bigr)$ by the central limit theorem.
+\end{proof}
+
+\begin{remark}[Regularity for Honest BLP and GATES]
+Conditioned on the auxiliary half $\mathcal{A}$ (which fixes $S(X)$, tertile cutoffs $(q_{1/3}, q_{2/3})$, and nuisance models), inference on the main half $\mathcal{M}$ reduces to standard method-of-moments estimation whenever $\Var(S(X) \mid \mathcal{A}) > 0$, each group $G_k$ has positive probability, and second moments of $\phi_c$ and $S(X)\phi_c$ are finite~\citep{Zotero_AEUHNIRR,Zotero_PFGJJ3S3}. Note that GATES targets group averages defined by the fixed proxy $S(X)$ rather than the unknown oracle $\tauint(X)$, which preserves exact finite-sample validity regardless of proxy accuracy.
+\end{remark}

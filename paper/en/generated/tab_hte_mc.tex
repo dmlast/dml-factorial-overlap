@@ -1,0 +1,19 @@
+\begin{table}[tbp]
+\centering
+\caption{Verification of honest BLP and GATES heterogeneity inference ($n = 2{,}000$, $100$ replications).}
+\label{tab:hte-mc}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{BLP Slope ($\beta$)} & \multicolumn{3}{c}{GATES Top--Bottom ($\Delta\gamma$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Scenario & Cov. & RMSE & Rej. ($\alpha=0.05$) & Cov. & RMSE & Rej. ($\alpha=0.05$) \\
+\midrule
+Randomized & $0.96$ & $0.131$ & $0.99$ & $0.97$ & $0.320$ & $0.97$ \\
+Observed confounding & $0.94$ & $0.156$ & $1.00$ & $0.95$ & $0.361$ & $0.99$ \\
+Weak overlap & $0.78$ & $0.525$ & $0.32$ & $0.83$ & $3.234$ & $0.27$ \\
+Constant effect ($\beta = 0$) & $0.96$ & $0.248$ & $0.03$ & $0.98$ & $0.310$ & $0.02$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize\textit{Notes:} Rejection rates use step-down Holm adjustment across BLP and $\Delta\gamma$. Coverage is evaluated against the projection truth of each replication's auxiliary random forest $S(X)$ on an independent $20{,}000$-unit sample.
+\end{table}

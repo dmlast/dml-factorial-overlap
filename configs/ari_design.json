@@ -1,0 +1,48 @@
+{
+  "version": "2026-10-16-before-pilot",
+  "unit": "independent base scenario_id",
+  "regime_order": [
+    "00",
+    "10",
+    "01",
+    "11"
+  ],
+  "A": {
+    "age_min": 11,
+    "age_max_inclusive": 17,
+    "meaning": "additional vaccination coverage relative to fixed baseline"
+  },
+  "B": {
+    "age_min": 60,
+    "age_max_inclusive": null,
+    "meaning": "additional vaccination coverage relative to fixed baseline"
+  },
+  "candidate_absolute_coverage_increments": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "primary_coverage_increment": null,
+  "primary_coverage_status": "requires pilot; not selected",
+  "coverage_constraint": "baseline + increment <= 1; reject invalid design pairs without clipping",
+  "vaccine_efficacy": null,
+  "efficacy_status": "must be sourced and reconciled with upstream implementation before pilot",
+  "outcome": {
+    "name": "cumulative attack rate",
+    "horizon_days_candidate": 180,
+    "numerator": "unique people infected by horizon, including initial seed cases",
+    "denominator": "initial population size",
+    "primary_single_strain_no_reinfection": true
+  },
+  "pilot_base_scenarios": 20,
+  "stochastic_replicates": null,
+  "replicates_status": "choose after runtime benchmark",
+  "split_and_resampling_unit": "scenario_id; all regimes and replicates stay together",
+  "seed_streams": [
+    "population",
+    "epidemic",
+    "vaccination"
+  ],
+  "common_random_numbers_across_regimes": true,
+  "status": "Initial pre-pilot design; final horizon, sizes and coverage are frozen in ari_final.json"
+}

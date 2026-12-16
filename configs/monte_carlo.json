@@ -1,0 +1,266 @@
+{
+  "version": "2026-10-16-design-v1",
+  "status": "initial DGP specification frozen 2026-10-16; experiments completed, see final_design.json",
+  "regime_order": [
+    "00",
+    "10",
+    "01",
+    "11"
+  ],
+  "seed": 20261016,
+  "covariates": {
+    "x1_uniform": [
+      -1,
+      1
+    ],
+    "x2_uniform": [
+      -1,
+      1
+    ],
+    "x3_bernoulli": 0.5,
+    "u_normal_sd": 1,
+    "epsilon_normal_sd": 1,
+    "nu_normal_sd": 1,
+    "independent": true
+  },
+  "outcome": {
+    "baseline": {
+      "intercept": 1,
+      "x1": 1,
+      "x2_squared": 1,
+      "x3": 0.5
+    },
+    "a_effect": {
+      "intercept": 1,
+      "x1": 0.5
+    },
+    "b_effect": {
+      "intercept": 0.5,
+      "x2": -0.5
+    },
+    "interaction": {
+      "intercept": 0.5,
+      "x1": 1,
+      "x2": -1,
+      "x1_x2": 0.5
+    }
+  },
+  "logit_columns": [
+    "intercept",
+    "x1",
+    "x2",
+    "u"
+  ],
+  "scenarios": {
+    "randomized": {
+      "logits": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "kappa": 0,
+      "adjustment": [
+        "x1",
+        "x2",
+        "x3"
+      ]
+    },
+    "observed_confounding": {
+      "logits": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0.5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.5,
+          0
+        ],
+        [
+          0,
+          0.5,
+          -0.5,
+          0
+        ]
+      ],
+      "kappa": 0,
+      "adjustment": [
+        "x1",
+        "x2",
+        "x3"
+      ]
+    },
+    "weak_overlap": {
+      "logits": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0.5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.5,
+          0
+        ],
+        [
+          -3,
+          -1.5,
+          -0.5,
+          0
+        ]
+      ],
+      "kappa": 0,
+      "adjustment": [
+        "x1",
+        "x2",
+        "x3"
+      ]
+    },
+    "collider": {
+      "logits": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "kappa": 1,
+      "collider_equation": "C=A*B+U+nu",
+      "valid_adjustment": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "invalid_adjustment": [
+        "x1",
+        "x2",
+        "x3",
+        "C"
+      ],
+      "conditional_interaction_bias": -0.5
+    },
+    "hidden_confounder": {
+      "logits": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0.5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.5,
+          0
+        ],
+        [
+          0,
+          0.5,
+          -0.5,
+          1
+        ]
+      ],
+      "kappa": 1,
+      "observed_adjustment": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "oracle_adjustment": [
+        "x1",
+        "x2",
+        "x3",
+        "u"
+      ]
+    }
+  },
+  "inference_design": {
+    "outer_training_fraction": 0.5,
+    "outer_seed": 20261016,
+    "inner_folds": 5,
+    "gates_groups": 3,
+    "gates_probabilities": [
+      0.3333333333333333,
+      0.6666666666666666
+    ],
+    "quantile_method": "inverse empirical CDF on training sample",
+    "ties": "same values stay together; do not estimate GATES if cutoffs coincide or a group is empty",
+    "repeat_splits_descriptive_only": 50,
+    "repeat_seed_first": 20261017,
+    "repeat_seed_last": 20261066
+  },
+  "oracle_population_means": {
+    "interaction": 0.5,
+    "joint": 2.0
+  },
+  "pilot_replications_per_scenario": 50,
+  "sample_size_grid": [
+    500,
+    1000,
+    2000
+  ],
+  "grid_status": "Initial DGP specification; final run sizes and settings are frozen in final_design.json"
+}

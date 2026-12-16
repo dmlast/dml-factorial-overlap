@@ -1,0 +1,35 @@
+\section{Clinical Application: The International Stroke Trial}\label{sec:ist}
+
+\subsection{Factorial Trial Design and Pre-Treatment Adjustment}\label{sec:ist-design}
+
+We apply the four-regime DML/CDDF pipeline to individual-patient records from the International Stroke Trial (IST, version~2)~\citep{ist1997,istdata2011,isterratum2012,istdataset}, a landmark $2 \times 2$ factorial randomized trial enrolling $N = 19{,}435$ patients with acute ischemic stroke across $467$ hospitals in $36$ countries. Upon hospital admission, patients were randomized independently to aspirin ($A = 1$: $300$~mg/day for $14$ days vs.\ $A = 0$: avoid aspirin) and subcutaneous heparin ($B = 1$: $5{,}000$~IU or $12{,}500$~IU twice daily vs.\ $B = 0$: avoid heparin), creating balanced arms $(0,0)$, $(1,0)$, $(0,1)$, and $(1,1)$ (\Cref{tab:ist-desc}). Following clinical trial standards, treatment assignment follows intention-to-treat (ITT), and a sensitivity specification isolates low-dose heparin ($5{,}000$~IU) vs.\ no heparin ($n = 14{,}577$).
+
+\input{generated/tab_ist_desc}
+
+The primary endpoint $Y \in \{0, 1\}$ is all-cause mortality within $14$ days of randomization ($n = 19{,}433$ complete cases; only $2$ missing outcomes). Guided by the collider findings of \Cref{sec:mc}, our adjustment vector $X$ retains exclusively $20$ baseline covariates recorded \emph{prior} to randomization---demographics, onset-to-randomization delay, systolic blood pressure, consciousness level, atrial fibrillation, pre-trial CT scan and visible infarct, prior aspirin/heparin use, eight neurological deficit indicators, and Oxfordshire stroke subtype (\Cref{tab:ist-covs})---explicitly excluding all post-randomization variables (actual treatment duration, hemorrhagic events, in-hospital recurrent stroke). Under balanced $1/4$ randomization, $\ESS_j \approx 4{,}858$ per arm and $h(p) \equiv 1/16$, so cross-fitted Gradient Boosted outcome models (\texttt{boost}, bounded to $[0,1]$) eliminate regularization bias via exact propensities while reducing residual variance.
+
+\subsection{Joint Effect, Additive Interaction, and Honest Heterogeneity}\label{sec:ist-results}
+
+\Cref{tab:ist-effects} and \Cref{fig:ist-gates}(A) summarize full-sample estimates. For $14$-day mortality, the joint effect of aspirin plus heparin relative to neither is $\widehat{\theta}_{\mathrm{joint}} = \ISTprimJoint$~pp ($\mathrm{SE} = \ISTprimJointSE$~pp, $95\%$ CI $[\ISTprimJointLo, \ISTprimJointHi]$~pp, $p = \ISTprimJointP$), corresponding to roughly $5$--$6$ fewer deaths per $1{,}000$ patients, though statistically indistinguishable from zero. The primary additive interaction is $\widehat{\theta}_{\mathrm{int}} = \ISTprimInt$~pp ($\mathrm{SE} = \ISTprimIntSE$~pp, $95\%$ CI $[\ISTprimIntLo, \ISTprimIntHi]$~pp, $p = \ISTprimIntP$). As predicted by four-arm variance inflation, the interaction standard error is $1.42 \approx \sqrt{2}$ times the joint standard error, ruling out large synergistic or antagonistic effects exceeding $1.7$~pp while indicating near-exact additivity on the risk-difference scale.
+
+\input{generated/tab_ist_effects}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{ist_effects_gates.pdf}
+  \caption{IST interaction estimates across specifications (left) and honest GATES tertiles with simultaneous $95\%$ Bonferroni confidence intervals on $\mathcal{M}$ ($n = 9{,}717$, right).}\label{fig:ist-gates}
+\end{figure}
+
+To test whether the near-zero average interaction conceals responsive clinical subgroups, \Cref{fig:ist-gates}(B) reports honest CDDF inference on the held-out half $\mathcal{M}$ ($n = 9{,}717$). The BLP slope is $\widehat{\beta} = \ISTblpEst$ ($95\%$ CI $[\ISTblpLo, \ISTblpHi]$, $p = \ISTblpP$, Holm $p = \ISTblpHolmP$). Across the three tertile groups ($n_1 = \ISTgateOneN$, $n_2 = \ISTgateTwoN$, $n_3 = \ISTgateThreeN$), simultaneous $95\%$ Bonferroni GATES estimates are $\widehat{\gamma}_1 = \ISTgateOneEst$~pp ($[\ISTgateOneLo, \ISTgateOneHi]$), $\widehat{\gamma}_2 = \ISTgateTwoEst$~pp ($[\ISTgateTwoLo, \ISTgateTwoHi]$), and $\widehat{\gamma}_3 = \ISTgateThreeEst$~pp ($[\ISTgateThreeLo, \ISTgateThreeHi]$), with top-minus-bottom gap $\widehat{\Delta\gamma} = \ISTgapEst$~pp ($[\ISTgapLo, \ISTgapHi]$, Holm $p = \ISTgapHolmP$). Neither test rejects homogeneity.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{ist_split_stability.pdf}
+  \caption{Descriptive stability of honest BLP slope (left) and GATES contrast (right) across $50$ independent stratified $50/50$ splits of IST.}\label{fig:ist-splits}
+\end{figure}
+
+\Cref{fig:ist-splits} confirms that null heterogeneity is not an artifact of a single split seed: across $50$ independent stratified $50/50$ splits, the minimum Holm-adjusted $p$-value across both BLP and GATES is $\ISTsplitsMinHolmP$ ($0/50$ rejections at $\alpha = 0.05$), with median Holm $p$-values of $\ISTsplitsMedHolmPblp$ (BLP) and $\ISTsplitsMedHolmPgap$ (GATES), median BLP slope $\ISTsplitsMedBLP$, and median GATES gap $\ISTsplitsMedGap$~pp. Notice that the primary split happened to lie near the upper tail of the $50$-split distribution yet remained far from statistical significance.
+
+\subsection{Sensitivity Checks}\label{sec:ist-sens}
+
+As shown in \Cref{tab:ist-effects}, replacing gradient boosting with Ridge regression ($\ISTridgeInt$~pp), estimating multinomial propensities from $X$ ($\ISTestpInt$~pp), or clustering influence functions across $467$ hospitals ($[\ISTprimIntClLo, \ISTprimIntClHi]$~pp) leaves conclusions unchanged. Restricting to low-dose heparin yields a larger point joint effect ($\ISTlowJoint$~pp, $[\ISTlowJointLo, \ISTlowJointHi]$) with still-null interaction ($\ISTlowInt$~pp), and the $6$-month death-or-dependency endpoint ($n = 19{,}285$) likewise shows no significant interaction ($\ISTsixInt$~pp). Worst-case Manski bounds imputing $0$ or $1$ for the $2$ missing $14$-day outcomes shift the unadjusted interaction only across $[\ISTboundLo, \ISTboundHi]$~pp. We note as a design caveat that IST allocated arms using adaptive covariate minimization~\citep{istpilot1996}, so our Wald intervals provide a model-based asymptotic approximation.

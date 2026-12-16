@@ -1,0 +1,33 @@
+\begin{table}[tbp]
+\centering
+\caption{Pre-treatment covariates ($p = 20$ baseline fields) included in IST adjustment sets.}
+\label{tab:ist-covs}
+\scriptsize
+\begin{tabular}{@{}lllr@{}}
+\toprule
+IST Field & Clinical Description & Timing & Missing ($N=19{,}435$) \\
+\midrule
+\texttt{AGE} & Age (years) & Pre-randomization & $0$ \\
+\texttt{RDELAY} & Hours from symptom onset to randomization & Pre-randomization & $0$ \\
+\texttt{RSBP} & Systolic blood pressure at entry (mmHg) & Pre-randomization & $0$ \\
+\texttt{RCONSC} & Consciousness level (fully alert / drowsy / unconscious) & Pre-randomization & $0$ \\
+\texttt{SEX} & Sex & Pre-randomization & $0$ \\
+\texttt{RSLEEP} & Symptoms noted on waking & Pre-randomization & $0$ \\
+\texttt{RATRIAL} & Atrial fibrillation & Pre-randomization & $984$ \\
+\texttt{RCT} & CT scan performed prior to randomization & Pre-randomization & $0$ \\
+\texttt{RVISINF} & Infarct visible on baseline CT & Pre-randomization & $0$ \\
+\texttt{RHEP24} & Heparin within 24h prior to randomization & Pre-randomization & $344$ \\
+\texttt{RASP3} & Aspirin within 3 days prior to randomization & Pre-randomization & $984$ \\
+\texttt{RDEF1} & Face neurological deficit & Pre-randomization & $0$ \\
+\texttt{RDEF2} & Arm/hand neurological deficit & Pre-randomization & $0$ \\
+\texttt{RDEF3} & Leg/foot neurological deficit & Pre-randomization & $0$ \\
+\texttt{RDEF4} & Dysphasia & Pre-randomization & $0$ \\
+\texttt{RDEF5} & Hemianopia & Pre-randomization & $0$ \\
+\texttt{RDEF6} & Visuospatial disorder & Pre-randomization & $0$ \\
+\texttt{RDEF7} & Brainstem/cerebellar signs & Pre-randomization & $0$ \\
+\texttt{RDEF8} & Other neurological deficit & Pre-randomization & $0$ \\
+\texttt{STYPE} & Oxfordshire clinical stroke subtype & Pre-randomization & $0$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize\textit{Notes:} Categorical missingness is encoded as an explicit \texttt{MISSING} level and continuous predictors receive missingness indicators inside the cross-fitting pipeline. Worst-case Manski-type finite-sample bounds for the $2$ missing $14$-day outcomes shift the unadjusted interaction contrast only across $[-0.737, -0.696]$ pp.
+\end{table}

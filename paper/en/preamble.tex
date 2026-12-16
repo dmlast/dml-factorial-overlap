@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{mathpazo}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,tabularx,array,float}
+\usepackage{graphicx,subcaption}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{framed}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\=}
+
+\usepackage[authoryear,round]{natbib}
+\usepackage{chngcntr}
+
+% Palette matching the figures
+\definecolor{DeepTeal}{HTML}{0B6E75}
+\definecolor{RoyalPurple}{HTML}{6D4C9E}
+\definecolor{WarmOchre}{HTML}{D4802A}
+\definecolor{SlateGray}{HTML}{4A5568}
+\definecolor{CrimsonRed}{HTML}{C43E3E}
+\definecolor{BoxTint}{HTML}{F7FAFC}
+\definecolor{RuleTint}{HTML}{CBD5E1}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DeepTeal,
+  citecolor=DeepTeal,
+  urlcolor=RoyalPurple
+]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\graphicspath{{../../figures/}}
+\setstretch{1.12}
+\setlength{\parskip}{0.25em}
+\setlist{nosep,leftmargin=1.6em}
+
+% Clean headers & footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateGray}\textit{Factorial DML/CDDF under Weak Overlap}}
+\fancyhead[R]{\small\color{SlateGray}\textit{D. A. Lastovetsky}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Captions
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont={bf,color=DeepTeal},
+  labelsep=period,
+  skip=6pt
+}
+
+% Formal theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{remark}{Remark}{Remarks}
+\newcounter{algorithm}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+% Framed algorithm environment using standard 'framed' package
+\newenvironment{algobox}[1]{%
+  \refstepcounter{algorithm}%
+  \def\FrameCommand{\fboxsep=8pt\fcolorbox{DeepTeal!70!black}{BoxTint}}%
+  \MakeFramed{\advance\hsize-\width\FrameRestore}%
+  \noindent\textbf{\color{DeepTeal}#1}\par\vspace{4pt}\small
+}{%
+  \endMakeFramed
+}
+
+% Mathematical macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ESS}{\mathrm{ESS}}
+\newcommand{\taujoint}{\tau_{\mathrm{joint}}}
+\newcommand{\tauint}{\tau_{\mathrm{int}}}
+\newcommand{\thetajoint}{\theta_{\mathrm{joint}}}
+\newcommand{\thetaint}{\theta_{\mathrm{int}}}
+
+\input{generated/numbers}

@@ -1,0 +1,22 @@
+\begin{table}[tbp]
+\centering
+\caption{Orthogonality ablation under weak overlap: Naive plug-in overlap-AIPW vs.\ Corrected Neyman-orthogonal overlap-DML (both targeting $\theta_{h,\mathrm{int}} = 0.197$).}
+\label{tab:overlap-ablation}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Naive Overlap-AIPW} & \multicolumn{3}{c}{Corrected Overlap-DML} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+Propensity Learner & $n$ & $R_{\mathrm{ok}}$ & Bias & RMSE & Cov. & Bias & RMSE & Cov. \\
+\midrule
+Logistic ($C=1.0$) & $500$ & 497 & $0.141$ & $3.345$ & $0.907$ & $0.045$ & $0.533$ & $0.924$ \\
+Logistic ($C=1.0$) & $1{,}000$ & 500 & $-0.023$ & $0.567$ & $0.920$ & $-0.006$ & $0.284$ & $0.940$ \\
+Logistic ($C=1.0$) & $2{,}000$ & 500 & $0.012$ & $0.221$ & $0.920$ & $0.004$ & $0.203$ & $0.940$ \\
+Logistic ($C=0.05$) & $1{,}000$ & 500 & $0.145$ & $0.758$ & $0.822$ & $0.008$ & $0.305$ & $0.932$ \\
+Logistic ($C=0.02$) & $1{,}000$ & 500 & $0.286$ & $1.138$ & $0.732$ & $0.009$ & $0.314$ & $0.908$ \\
+Hist. Gradient Boosting & $1{,}000$ & 250 & $0.080$ & $0.842$ & $0.932$ & $0.004$ & $0.289$ & $0.908$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize\textit{Notes:} At $n=500$, $3$ of $500$ replications failed the minimum $K=5$ rare-arm count check without silent clipping ($R_{\mathrm{ok}} = 497$); all $n \in \{1{,}000, 2{,}000\}$ arms achieved $100\%$ completion ($500$ or $250$ reps).
+\end{table}

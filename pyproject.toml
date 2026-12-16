@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dml-factorial-overlap"
+version = "0.1.0"
+description = "Four-regime Double/Debiased Machine Learning and honest CDDF heterogeneity inference with Neyman-orthogonal overlap weighting for factorial treatments."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Dmitry A. Lastovetsky"}
+]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "scikit-learn>=1.5",
+  "joblib>=1.4",
+  "matplotlib>=3.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
